@@ -250,7 +250,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:v
 
   <section id="v-report" class="hidden"></section>
 
-  <footer><span>© 2026 ForwardStartups · Questions or a problem with an order: forwardbizstartups@gmail.com</span><a href="https://forwardbizstartups.gumroad.com" target="_blank" rel="noopener">All ForwardStartups tools</a></footer>
+  <footer><span>© 2026 ForwardStartups · Questions or a problem with an order: forwardbizstartups@gmail.com</span><a href="https://forwardbizstartups.gumroad.com/subscribe" target="_blank" rel="noopener" id="f-sub">Email updates</a> <a href="https://forwardbizstartups.gumroad.com" target="_blank" rel="noopener">All ForwardStartups tools</a></footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -262,6 +262,11 @@ const okCode = v=>UNLOCK_H.includes(H(String(v).trim().toUpperCase().replace(/\s
 const REPORT_URL = "https://forwardbizstartups.gumroad.com/l/idea-inspection-report";
 const STORE = "https://forwardbizstartups.gumroad.com/l/";
 const KITCODE = "INSPECT5";
+const SUBSCRIBE_URL = "https://forwardbizstartups.gumroad.com/subscribe";
+/* Anonymous start/finish counter (no personal data, no cookies): counts only, split by ?src= tag. */
+const SRC=(()=>{let s="";try{s=new URLSearchParams(location.search).get("src")||sessionStorage.getItem("fsi-src")||""}catch(e){}s=String(s).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24)||"direct";try{sessionStorage.setItem("fsi-src",s)}catch(e){}return s})();
+const tally=ev=>{for(const k of [ev,ev+"-"+SRC]){try{fetch("https://abacus.jasoncameron.dev/hit/fs-idea-inspection/"+k,{keepalive:true}).catch(()=>{})}catch(e){}}};
+let startedOnce=false;
 const AREAS = [
  {k:"basics", n:"Your idea", why:"Tell us what you're building. We use this to personalize your report.", qs:[]},
  {k:"prob", n:"The problem", max:15, why:"Ideas that sell solve a problem that is frequent and costly. Annoying isn't enough."},
@@ -338,7 +343,8 @@ function runRing(root){const p=root.querySelector(".prog"),n=root.querySelector(
 function renderHist(){const h=ls.get("fsi-hist",[]);$("#hist").classList.toggle("hidden",!h.length);$("#histlist").innerHTML=h.slice(-6).reverse().map((r,i)=>`<li><span><b style="font-weight:500">${esc(r.name)}</b> <small>${esc(r.date)}</small></span><span class="row"><b class="num">${+r.score||0}</b><button class="btn sm" type="button" data-h="${h.length-1-i}">Open report</button></span></li>`).join("")}
 $("#histlist").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const r=ls.get("fsi-hist",[])[+b.dataset.h];if(r){isSample=false;report(r.profile,r.ans,false)}});
 
-$("#b-start").onclick=()=>{isSample=false;show("flow");step=0;renderStep()};
+$("#b-start").onclick=()=>{if(!startedOnce){startedOnce=true;tally("start")}isSample=false;show("flow");step=0;renderStep()};
+document.addEventListener("click",e=>{if(e.target.closest("#b-sub,#f-sub"))tally("subclick")});
 $("#b-sample").onclick=()=>{isSample=true;report({name:SAMPLE.name,desc:SAMPLE.desc,cust:SAMPLE.cust,price:SAMPLE.price},SAMPLE.ans,false)};
 
 function renderRail(){$("#rail").innerHTML=AREAS.map((a,i)=>`<li class="${i===step?"on":i<step?"done":""}"${i===step?' aria-current="step"':""}><i>${i<step?I.tick:""}</i><span>${a.n}</span></li>`).join("");$("#prog").style.width=Math.round(step/AREAS.length*100)+"%";$("#progt").textContent=`Step ${step+1} of ${AREAS.length}`}
@@ -360,7 +366,7 @@ $("#step").addEventListener("submit",e=>{e.preventDefault();save();const a=AREAS
  if(a.k==="basics"){const nm=$("#f-name"),cu=$("#f-cust");nm.setAttribute("aria-invalid",!st.profile.name);cu.setAttribute("aria-invalid",!st.profile.cust);
   if(!st.profile.name||!st.profile.cust){$("#steperr").textContent="Add a name and who your customer is, so your report can be specific.";(!st.profile.name?nm:cu).focus();return}}
  else{const miss=Q.filter(q=>q.a===a.k&&st.ans[q.id]===undefined);if(miss.length){$("#steperr").textContent=`${miss.length} question${miss.length>1?"s":""} still need${miss.length>1?"":"s"} an answer. Pick the honest one. It's what makes the report useful.`;document.querySelector(`input[name=${miss[0].id}]`)?.closest("fieldset").scrollIntoView({block:"center",behavior:still?"auto":"smooth"});return}}
- if(step<AREAS.length-1){step++;renderStep();window.scrollTo(0,0)}else report(st.profile,st.ans,true)});
+ if(step<AREAS.length-1){step++;renderStep();window.scrollTo(0,0)}else{tally("finish");report(st.profile,st.ans,true)}});
 
 function report(profile,ans,fresh){
  const {by,total}=score(ans);const[tl,ts]=tier(total);const c=profile.cust||"your customers";
@@ -403,6 +409,11 @@ function report(profile,ans,fresh){
   <a class="btn go" href="${REPORT_URL}" target="_blank" rel="noopener">Get my full report for $5</a>
   <p class="terms">One payment, no subscription. Access is instant, so the sale is final. If your code doesn't work or the report isn't what this page described, email forwardbizstartups@gmail.com and we fix it or refund you. The sample report on the start page shows what you get.</p>
   <div class="field"><label for="ucode">Already bought it? Enter your unlock code</label><div class="row"><input type="text" id="ucode" autocomplete="off" placeholder="Unlock code"><button class="btn" id="b-unlock" type="button">Unlock my report</button></div><div class="err" id="uerr" role="alert"></div><small>The code is on your Gumroad download page and in your receipt email. One code unlocks the full report for every inspection in this browser, so there is no need to retake it.</small></div>
+ </section>
+ <section class="sec">
+  <h2>Get new free founder tools by email</h2>
+  <p class="sub">Subscribe to hear when we add a new free tool or calculator. Unsubscribe any time.</p>
+  <a class="btn" id="b-sub" href="${SUBSCRIBE_URL}" target="_blank" rel="noopener">Subscribe for free</a>
  </section>`;
  $("#insno").textContent="Inspection No. "+(isSample?"SAMPLE":no);
  const vdot=total>=70?"pass":total>=50?"watch":"fix";
