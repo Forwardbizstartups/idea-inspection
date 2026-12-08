@@ -304,7 +304,7 @@ const TOOLS = [
  {s:"cold-outreach-scripts",n:"Cold Outreach Script Pack",p:"$15",qs:["q5","q12","q13","q14"],d:"21 copy-and-paste emails, DMs, follow-ups and objection replies for founders with no network."},
  {s:"first-10-customers",n:"First 10 Customers Playbook + Tracker",p:"$19",qs:["q4","q6","q11","q12","q5"],d:"A 6-week plan to go after your first 10 paying customers, plus a pipeline tracker that flags every follow-up."},
  {s:"lean-budget-runway-tracker",n:"Lean Budget & Runway Tracker",p:"$12",qs:["q17"],d:"Budget vs actual, a 12-month runway tracker and the revenue you need to pay yourself."},
- {s:"runway-calculator",n:"Startup Runway Calculator",p:"Free",qs:["q17"],d:"See your cash-out date and what each hire costs you in months."}
+ {s:"pay-test",n:"The Pay Test",p:"$9",qs:["q6","q16"],d:"A 7-day test with scripts for a pre-order, a deposit or a paid pilot, and a pass mark you set before you start."},{s:"runway-calculator",n:"Startup Runway Calculator",p:"Free",qs:["q17"],d:"See your cash-out date and what each hire costs you in months."}
 ];
 const SAMPLE = {name:"ShiftSwap",desc:"An app that lets restaurant staff swap shifts without texting the manager",cust:"restaurant managers",price:"49",ans:{q1:6,q2:5,q3:3,q4:2,q5:4,q6:4,q7:3,q8:2,q9:3,q10:3,q11:3,q12:6,q13:0,q14:3,q15:5,q16:4,q17:2,q18:2}};
 
@@ -396,7 +396,7 @@ function report(profile,ans,fresh){
   <h2>${kitBest?"Stay on track":"Tools matched to your gaps"}</h2>
   <p class="sub">${kitBest?"You're in good shape. These keep you honest as you sell and grow.":"Picked from your answers, in the order that moves your score most."}</p>
   ${picked.length?`<div class="tools">${picked.map(t=>`<div class="tool"><h3>${t.n}</h3><span class="num">${t.p}</span><p>${t.d} ${why(t)}</p><a class="btn sm" href="${STORE+t.s}" target="_blank" rel="noopener">See ${t.p==="Free"?"the free tool":"this tool"}</a></div>`).join("")}</div>`:""}
-  <div class="kit"><div><h3>Every tool for one price: the Bootstrapper Kit</h3><p>All 5 paid tools ($67 bought separately) plus the 2 free ones. $39, or $34 with code <span class="code">${KITCODE}</span> for inspection customers. Instant download. If a file is broken or isn't what its page described, we fix it or refund you.</p></div><a class="btn go" href="${STORE}bootstrapper-kit/${KITCODE}" target="_blank" rel="noopener">Get the kit for $34</a></div>
+  <div class="kit"><div><h3>Every tool for one price: the Bootstrapper Kit</h3><p>All 6 paid tools ($76 bought separately) plus the 2 free ones. $39, or $34 with code <span class="code">${KITCODE}</span> for inspection customers. Instant download. If a file is broken or isn't what its page described, we fix it or refund you.</p></div><a class="btn go" href="${STORE}bootstrapper-kit/${KITCODE}" target="_blank" rel="noopener">Get the kit for $34</a></div>
  </section>`;
  const lockedHTML=()=>`<section class="sec">
   ${pathHead}
