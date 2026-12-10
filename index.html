@@ -266,6 +266,7 @@ const SUBSCRIBE_URL = "https://forwardbizstartups.gumroad.com/subscribe";
 /* Anonymous start/finish counter (no personal data, no cookies): counts only, split by ?src= tag. */
 const SRC=(()=>{let s="";try{s=new URLSearchParams(location.search).get("src")||sessionStorage.getItem("fsi-src")||""}catch(e){}s=String(s).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24)||"direct";try{sessionStorage.setItem("fsi-src",s)}catch(e){}return s})();
 const tally=ev=>{for(const k of [ev,ev+"-"+SRC]){try{fetch("https://abacus.jasoncameron.dev/hit/fs-idea-inspection/"+k,{keepalive:true}).catch(()=>{})}catch(e){}}};
+tally("visit");
 let startedOnce=false;
 const AREAS = [
  {k:"basics", n:"Your idea", why:"Tell us what you're building. We use this to personalize your report.", qs:[]},
