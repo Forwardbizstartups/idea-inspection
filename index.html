@@ -91,6 +91,8 @@ td svg{display:inline-block;vertical-align:middle}
 .hist li .num{font-size:28px}
 .hist small{color:var(--mut)}
 
+.first{margin:0 0 18px;max-width:520px}.first .opt{width:100%;font:inherit;color:inherit;text-align:left}.first .opt:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
 /* flow */
 .flow{display:grid;grid-template-columns:240px minmax(0,720px);gap:clamp(24px,5vw,72px);align-items:start}
 .rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
@@ -226,8 +228,9 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:v
       <div>
         <h1>Get your idea inspected before you build it.</h1>
         <p class="lead">18 questions about your idea and your plan, scored on the evidence you have, not on how excited you are. Your score is free. The $5 full report shows you how to raise it.</p>
+        <fieldset class="first" id="first"><legend></legend><div class="opts"></div></fieldset>
         <div class="row">
-          <button class="btn go" id="b-start" type="button">Start my inspection</button>
+          <button class="btn go hidden" id="b-start" type="button">Start my inspection</button>
           <button class="btn" id="b-sample" type="button">See a sample report</button>
         </div>
         <div class="facts">
@@ -280,7 +283,7 @@ const tally=ev=>{for(const k of [ev,ev+"-"+SRC]){try{fetch("https://abacus.jason
 tally("visit");
 let startedOnce=false;
 const AREAS = [
- {k:"basics", n:"Your idea", why:"Tell us what you're building. We use this to personalize your report.", qs:[]},
+ {k:"basics", n:"Your idea", why:"Last step. We use this to personalize your report.", qs:[]},
  {k:"prob", n:"The problem", max:15, why:"Ideas that sell solve a problem that is frequent and costly. Annoying isn't enough."},
  {k:"cust", n:"The customer", max:10, why:"A specific customer is easier to find, reach and convince than 'everyone'."},
  {k:"dem", n:"Proof of demand", max:15, why:"What people do counts more than what they say. Conversations and commitments are the evidence."},
@@ -290,6 +293,7 @@ const AREAS = [
  {k:"fit", n:"Founder fit", max:5, why:"Knowing the customer's world makes everything faster."},
  {k:"plan", n:"Plan & runway", max:15, why:"Speed to a first sale and enough runway to get there."}
 ];
+const FLOW=[...AREAS.slice(1),AREAS[0]]; /* order of screens only; scoring still uses AREAS */
 const Q = [
  {id:"q1",a:"prob",t:"How often does your customer run into this problem?",o:[["Every day",8],["Every week",6],["Every month",3],["A few times a year",1]],fix:c=>`Find the moment it hurts most often. Ask 5 ${c}: "When did this last happen, and what did you do?" If it's rare, look for a more frequent version of the problem.`},
  {id:"q2",a:"prob",t:"What does it cost them when it happens?",o:[["Money or customers lost",7],["Hours of their time",5],["Mostly annoyance",2],["I'm not sure yet",0]],fix:c=>`Put a number on the pain. In your next 5 conversations ask "What does this cost you each month, in hours or dollars?" Use the typical answer in your pitch and your price.`},
@@ -359,26 +363,28 @@ $("#b-start").onclick=()=>{if(!startedOnce){startedOnce=true;tally("start")}isSa
 document.addEventListener("click",e=>{if(e.target.closest("#b-sub,#f-sub"))tally("subclick")});
 $("#b-sample").onclick=()=>{isSample=true;report({name:SAMPLE.name,desc:SAMPLE.desc,cust:SAMPLE.cust,price:SAMPLE.price},SAMPLE.ans,false)};
 
-function renderRail(){$("#rail").innerHTML=AREAS.map((a,i)=>`<li class="${i===step?"on":i<step?"done":""}"${i===step?' aria-current="step"':""}><i>${i<step?I.tick:""}</i><span>${a.n}</span></li>`).join("");$("#prog").style.width=Math.round(step/AREAS.length*100)+"%";{const n=Q.filter(q=>q.a===AREAS[step].k).length;$("#progt").textContent=`Step ${step+1} of ${AREAS.length}${n?` (${n} question${n>1?"s":""})`:""}`}}
+{const q=Q[0],f=$("#first");f.querySelector("legend").innerHTML=`<span class="label" style="display:block;margin-bottom:8px">Question 1 of 18</span>How often does your customer run into the problem your idea solves?`;f.querySelector(".opts").innerHTML=q.o.map((o,i)=>`<button type="button" class="opt" data-first="${i}"><span>${o[0]}</span></button>`).join("");
+ f.addEventListener("click",e=>{const t=e.target.closest("[data-first]");if(!t)return;const i=+t.dataset.first;st.pick=st.pick||{};st.pick[q.id]=i;st.ans[q.id]=q.o[i][1];ls.set("fsi-draft",st);$("#b-start").click()})}
+function renderRail(){$("#rail").innerHTML=FLOW.map((a,i)=>`<li class="${i===step?"on":i<step?"done":""}"${i===step?' aria-current="step"':""}><i>${i<step?I.tick:""}</i><span>${a.n}</span></li>`).join("");$("#prog").style.width=Math.round(step/FLOW.length*100)+"%";{const n=Q.filter(q=>q.a===FLOW[step].k).length;$("#progt").textContent=`Step ${step+1} of ${FLOW.length}${n?` (${n} question${n>1?"s":""})`:""}`}}
 function renderStep(){
- renderRail();const a=AREAS[step],f=$("#step");let body="";
+ renderRail();const a=FLOW[step],f=$("#step");let body="";
  if(a.k==="basics"){const p=st.profile;body=`
   <div class="field"><label for="f-name">Name of your idea or business</label><input type="text" id="f-name" maxlength="60" value="${esc(p.name)}" placeholder="e.g. ShiftSwap" autocomplete="off"></div>
   <div class="field"><label for="f-desc">Describe it in one sentence</label><input type="text" id="f-desc" maxlength="160" value="${esc(p.desc)}" placeholder="e.g. An app for swapping restaurant shifts" autocomplete="off"></div>
   <div class="field"><label for="f-cust">Who is your customer?</label><input type="text" id="f-cust" maxlength="60" value="${esc(p.cust)}" placeholder="e.g. restaurant managers" autocomplete="off"><small>Plural, the way you'd say it out loud.</small></div>
   <div class="field"><label for="f-price">Planned price, in dollars (optional)</label><input type="text" id="f-price" maxlength="10" inputmode="decimal" value="${esc(p.price)}" placeholder="e.g. 49" autocomplete="off"></div>`}
  else body=Q.filter(q=>q.a===a.k).map(q=>`<fieldset><legend>${q.t}</legend><div class="opts">${q.o.map((o,i)=>`<label class="opt"><input type="radio" id="${q.id}-${i}" name="${q.id}" value="${i}" ${st.ans[q.id]===o[1]&&st.pick?.[q.id]===i?"checked":""}><span>${o[0]}</span></label>`).join("")}</div></fieldset>`).join("");
- const last=step===AREAS.length-1;
+ const last=step===FLOW.length-1;
  f.innerHTML=`<h2>${a.n}</h2><p class="why">${a.why}</p>${body}<div class="err" id="steperr" role="alert"></div><div class="nav"><button type="button" class="btn" id="b-back">${step?"Back":"Cancel"}</button><button type="submit" class="btn go">${last?"See my score":"Next area"}</button></div>`;
  $("#b-back").onclick=()=>{save();if(step){step--;renderStep();window.scrollTo(0,0)}else show("start")};
 }
-function save(){const a=AREAS[step];if(a.k==="basics"){st.profile={name:$("#f-name").value.trim(),desc:$("#f-desc").value.trim(),cust:$("#f-cust").value.trim(),price:$("#f-price").value.replace(/[^0-9.]/g,"").slice(0,8)}}else{st.pick=st.pick||{};for(const q of Q.filter(q=>q.a===a.k)){const r=document.querySelector(`input[name=${q.id}]:checked`);if(r){st.pick[q.id]=+r.value;st.ans[q.id]=q.o[+r.value][1]}}}ls.set("fsi-draft",st)}
+function save(){const a=FLOW[step];if(a.k==="basics"){st.profile={name:$("#f-name").value.trim(),desc:$("#f-desc").value.trim(),cust:$("#f-cust").value.trim(),price:$("#f-price").value.replace(/[^0-9.]/g,"").slice(0,8)}}else{st.pick=st.pick||{};for(const q of Q.filter(q=>q.a===a.k)){const r=document.querySelector(`input[name=${q.id}]:checked`);if(r){st.pick[q.id]=+r.value;st.ans[q.id]=q.o[+r.value][1]}}}ls.set("fsi-draft",st)}
 $("#step").addEventListener("input",e=>{const er=$("#steperr");if(er)er.textContent="";e.target.removeAttribute?.("aria-invalid")});
-$("#step").addEventListener("submit",e=>{e.preventDefault();save();const a=AREAS[step];
+$("#step").addEventListener("submit",e=>{e.preventDefault();save();const a=FLOW[step];
  if(a.k==="basics"){const nm=$("#f-name"),cu=$("#f-cust");nm.setAttribute("aria-invalid",!st.profile.name);cu.setAttribute("aria-invalid",!st.profile.cust);
   if(!st.profile.name||!st.profile.cust){$("#steperr").textContent="Add a name and who your customer is, so your report can be specific.";(!st.profile.name?nm:cu).focus();return}}
  else{const miss=Q.filter(q=>q.a===a.k&&st.ans[q.id]===undefined);if(miss.length){$("#steperr").textContent=`${miss.length} question${miss.length>1?"s":""} still need${miss.length>1?"":"s"} an answer. Pick the honest one. It's what makes the report useful.`;document.querySelector(`input[name=${miss[0].id}]`)?.closest("fieldset").scrollIntoView({block:"center",behavior:still?"auto":"smooth"});return}}
- if(step<AREAS.length-1){step++;renderStep();window.scrollTo(0,0)}else{tally("finish");report(st.profile,st.ans,true)}});
+ if(step<FLOW.length-1){step++;renderStep();window.scrollTo(0,0)}else{tally("finish");report(st.profile,st.ans,true)}});
 
 function report(profile,ans,fresh){
  const {by,total}=score(ans);const[tl,ts]=tier(total);const c=profile.cust||"your customers";
