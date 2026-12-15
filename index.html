@@ -6,6 +6,15 @@
 <meta name="description" content="18 questions about your idea and your plan, scored on the evidence you have. Free score out of 100.">
 <meta name="theme-color" content="#0B0B0C">
 <title>Is My Business Idea Good? Free Idea Score Out of 100 | The Idea Inspection</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://forwardbizstartups.github.io/idea-inspection/">
+<meta property="og:title" content="Is my business idea good? Free idea score out of 100">
+<meta property="og:description" content="18 questions about your idea and your plan, scored on the evidence you have. No sign-up.">
+<meta property="og:image" content="https://forwardbizstartups.github.io/idea-inspection/og-idea-inspection.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Is my business idea good? Free idea score out of 100">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;400;500;600&display=swap">
 <style>
@@ -171,6 +180,7 @@ input[type=text][aria-invalid=true]{border-color:var(--ink)}
 .unlock .field{margin:32px 0 0;padding-top:24px;border-top:1px solid var(--line);max-width:560px}
 .unlock .field input{flex:1 1 220px;width:auto}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:clamp(36px,5vw,56px)}
+footer a{display:inline-flex;align-items:center;min-height:44px}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-weight:500;font-size:15px;opacity:0;transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -333,7 +343,7 @@ function tier(t){return t>=85?["Ready to sell","You have real evidence and a pla
 function status(p){return p>=.75?["Pass","pass"]:p>=.45?["Watch","watch"]:["Fix","fix"]}
 const R=120,C=2*Math.PI*R;
 function ring(t,animate){
- const marks=[50,70,85].map(v=>{const a=(v/100)*2*Math.PI-Math.PI/2,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(c*132).toFixed(1)}" y1="${(s*132).toFixed(1)}" x2="${(c*140).toFixed(1)}" y2="${(s*140).toFixed(1)}" stroke="#6E6E76" stroke-width="1.5" stroke-linecap="round"/><text x="${(c*154).toFixed(1)}" y="${(s*154+4).toFixed(1)}" font-size="11" fill="#A1A1A6" text-anchor="middle" font-family="Inter Tight,system-ui,sans-serif">${v}</text>`}).join("");
+ const marks=[50,70,85].map(v=>{const a=(v/100)*2*Math.PI-Math.PI/2,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(c*132).toFixed(1)}" y1="${(s*132).toFixed(1)}" x2="${(c*140).toFixed(1)}" y2="${(s*140).toFixed(1)}" stroke="#6E6E76" stroke-width="1.5" stroke-linecap="round"/>`}).join("");
  const off=C*(1-t/100),start=animate&&!still;
  return`<div class="ring" role="img" aria-label="Score ${t} out of 100"><svg viewBox="-170 -170 340 340" aria-hidden="true"><circle r="${R}" fill="none" stroke="#2A2A2E" stroke-width="3"/>${marks}<circle class="prog" r="${R}" fill="none" stroke="#34C77B" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(start?C:off).toFixed(1)}" data-off="${off.toFixed(1)}" transform="rotate(-90)" style="filter:drop-shadow(0 0 10px rgba(52,199,123,.35))"${t===0?' opacity="0"':""}/></svg><div class="mid" aria-hidden="true"><span class="num" data-to="${t}">${start?0:t}</span><small>out of 100</small></div></div>`}
 function runRing(root){const p=root.querySelector(".prog"),n=root.querySelector(".num[data-to]");if(!p||still)return;const to=+n.dataset.to,t0=performance.now();
@@ -349,14 +359,14 @@ $("#b-start").onclick=()=>{if(!startedOnce){startedOnce=true;tally("start")}isSa
 document.addEventListener("click",e=>{if(e.target.closest("#b-sub,#f-sub"))tally("subclick")});
 $("#b-sample").onclick=()=>{isSample=true;report({name:SAMPLE.name,desc:SAMPLE.desc,cust:SAMPLE.cust,price:SAMPLE.price},SAMPLE.ans,false)};
 
-function renderRail(){$("#rail").innerHTML=AREAS.map((a,i)=>`<li class="${i===step?"on":i<step?"done":""}"${i===step?' aria-current="step"':""}><i>${i<step?I.tick:""}</i><span>${a.n}</span></li>`).join("");$("#prog").style.width=Math.round(step/AREAS.length*100)+"%";$("#progt").textContent=`Step ${step+1} of ${AREAS.length}`}
+function renderRail(){$("#rail").innerHTML=AREAS.map((a,i)=>`<li class="${i===step?"on":i<step?"done":""}"${i===step?' aria-current="step"':""}><i>${i<step?I.tick:""}</i><span>${a.n}</span></li>`).join("");$("#prog").style.width=Math.round(step/AREAS.length*100)+"%";{const n=Q.filter(q=>q.a===AREAS[step].k).length;$("#progt").textContent=`Step ${step+1} of ${AREAS.length}${n?` (${n} question${n>1?"s":""})`:""}`}}
 function renderStep(){
  renderRail();const a=AREAS[step],f=$("#step");let body="";
  if(a.k==="basics"){const p=st.profile;body=`
-  <div class="field"><label for="f-name">Name of your idea or business</label><input type="text" id="f-name" maxlength="60" value="${esc(p.name)}" placeholder="ShiftSwap" autocomplete="off"></div>
-  <div class="field"><label for="f-desc">Describe it in one sentence</label><input type="text" id="f-desc" maxlength="160" value="${esc(p.desc)}" placeholder="An app that lets restaurant staff swap shifts" autocomplete="off"></div>
-  <div class="field"><label for="f-cust">Who is your customer?</label><input type="text" id="f-cust" maxlength="60" value="${esc(p.cust)}" placeholder="restaurant managers" autocomplete="off"><small>Plural, the way you'd say it out loud.</small></div>
-  <div class="field"><label for="f-price">Planned price, in dollars (optional)</label><input type="text" id="f-price" maxlength="10" inputmode="decimal" value="${esc(p.price)}" placeholder="49" autocomplete="off"></div>`}
+  <div class="field"><label for="f-name">Name of your idea or business</label><input type="text" id="f-name" maxlength="60" value="${esc(p.name)}" placeholder="e.g. ShiftSwap" autocomplete="off"></div>
+  <div class="field"><label for="f-desc">Describe it in one sentence</label><input type="text" id="f-desc" maxlength="160" value="${esc(p.desc)}" placeholder="e.g. An app for swapping restaurant shifts" autocomplete="off"></div>
+  <div class="field"><label for="f-cust">Who is your customer?</label><input type="text" id="f-cust" maxlength="60" value="${esc(p.cust)}" placeholder="e.g. restaurant managers" autocomplete="off"><small>Plural, the way you'd say it out loud.</small></div>
+  <div class="field"><label for="f-price">Planned price, in dollars (optional)</label><input type="text" id="f-price" maxlength="10" inputmode="decimal" value="${esc(p.price)}" placeholder="e.g. 49" autocomplete="off"></div>`}
  else body=Q.filter(q=>q.a===a.k).map(q=>`<fieldset><legend>${q.t}</legend><div class="opts">${q.o.map((o,i)=>`<label class="opt"><input type="radio" id="${q.id}-${i}" name="${q.id}" value="${i}" ${st.ans[q.id]===o[1]&&st.pick?.[q.id]===i?"checked":""}><span>${o[0]}</span></label>`).join("")}</div></fieldset>`).join("");
  const last=step===AREAS.length-1;
  f.innerHTML=`<h2>${a.n}</h2><p class="why">${a.why}</p>${body}<div class="err" id="steperr" role="alert"></div><div class="nav"><button type="button" class="btn" id="b-back">${step?"Back":"Cancel"}</button><button type="submit" class="btn go">${last?"See my score":"Next area"}</button></div>`;
